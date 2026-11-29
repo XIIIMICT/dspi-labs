@@ -258,6 +258,11 @@ relevance from subjective pertinence.
   unreadable/duplicate/unsupported sources, stable IDs, hybrid linked-block
   structure (capacity, rollover, traversal, multi-document frequencies),
   alphabetical ordering, repeat diagnostics.
+- `lab1-search.test.mts` — word-form search helper: source casing/forms, stem
+  matching, deduplication, and «документов» staying a separate term.
+- `lab1-ui-contract.test.mts` — source-level guards for the shared header
+  control width, the index button inside the search card footer, and card
+  title icons. These check structure, not rendered browser behavior.
 - `stemming.test.mts` — dictionary lookups (exact/prefix/miss), 100-word
   boundary, punctuation/structure/casing preservation, hyphenated match
   aggregation, empty input, dictionary-shape invariants.
