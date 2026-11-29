@@ -4,7 +4,7 @@
 	import { Alert, AlertDescription, AlertTitle } from '#lib/components/ui/alert';
 	import { Badge } from '#lib/components/ui/badge';
 	import { Button } from '#lib/components/ui/button';
-	import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '#lib/components/ui/card';
+	import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '#lib/components/ui/card';
 	import * as InputGroup from '#lib/components/ui/input-group';
 	import { Separator } from '#lib/components/ui/separator';
 	import { appStore as app } from './store.svelte';
@@ -33,7 +33,10 @@
 
 <Card>
 	<CardHeader>
-		<CardTitle>Поиск слова</CardTitle>
+		<CardTitle class="flex flex-wrap items-center gap-2">
+			<SearchIcon class="size-5" />
+			Поиск слова
+		</CardTitle>
 		<CardDescription>
 			Введите слово — стемминг приведёт его к базовой форме, и вы увидите все формы
 			слова, встречающиеся в документах.
@@ -134,14 +137,15 @@
 			</Alert>
 		{/if}
 	</CardContent>
+	<CardFooter>
+		<Button
+			class="w-full"
+			size="lg"
+			onclick={() => goto(resolve('/invertedIndex'))}
+			disabled={!hasIndex || app.isProcessing}
+		>
+			<BookOpenIcon data-icon="inline-start" />
+			Построить инвертированный индекс
+		</Button>
+	</CardFooter>
 </Card>
-
-<Button
-	class="w-full"
-	size="lg"
-	onclick={() => goto(resolve('/invertedIndex'))}
-	disabled={!hasIndex || app.isProcessing}
->
-	<BookOpenIcon data-icon="inline-start" />
-	Построить инвертированный индекс
-</Button>

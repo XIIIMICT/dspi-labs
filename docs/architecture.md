@@ -14,8 +14,16 @@ src/lib/labs/
   shared/
     lab1-corpus.ts              # pure snapshot mapper over Lab 1 documents
   inverted-index/               # Lab 1 (inverted index & dictionary)
+    russian-lexicon.ts          # stop words + suffix array (data, no logic)
+    text-processing.ts          # tokenization/normalization/stemming stages
   stemming/                     # Lab 2 (dictionary-based stemming)
   shingles/                     # Lab 3 (shingle text comparison)
+    canonicalization.ts         # stage 1 + text utilities
+    sha1.ts                     # pure FIPS 180-4 implementation
+    hashing.ts                  # 84 salted hash functions
+    sketch.ts                   # stages 2–4 (shingles + control sums)
+    comparison.ts               # stage 5 (pairwise comparison)
+    shingles.ts                 # public barrel re-exporting every stage
   search-quality/               # Lab 4 (search quality evaluation)
 ```
 
@@ -80,7 +88,10 @@ the corpus lives in session memory only.
 ## Lab 1 — inverted index and dictionary
 
 Port of the original Kotlin implementation: tokenize → stop-word removal →
-suffix stemmer → `Map<stem, TermInfo>` (hybrid scheme). The tokenization order,
+suffix stemmer → `Map<stem, TermInfo>` (hybrid scheme). The lexical resources
+(`russian-lexicon.ts`) are separated from the processing stages
+(`text-processing.ts`) so the data can be reviewed independently; their exact
+contents and order are compatibility-sensitive. The tokenization order,
 stop-word list, log lines and the stemmer's length guard are preserved, with
 ONE deliberate deviation: a bare `"о"` suffix is appended so neuter forms
 («небо») merge with oblique forms («небе», «неба» → «неб»), matching the
@@ -155,7 +166,9 @@ beginning of the word»:
 
 ## Lab 3 — shingle text comparison
 
-Variant 2/8/14: SHA-1, 8-word shingles, English texts. The manual's pipeline:
+Variant 2/8/14: SHA-1, 8-word shingles, English texts. The algorithm is split
+by pipeline stage into pure modules; `shingles.ts` is only a public barrel, so
+existing consumers keep a single import path. The manual's pipeline:
 
 1. **Canonicalization** — lowercase, English letters only, HTML-like tags and
    digits as separators, stop words (the manual's «вспомогательные единицы»)
@@ -178,11 +191,12 @@ Variant 2/8/14: SHA-1, 8-word shingles, English texts. The manual's pipeline:
    Latin-letter token counting is a quantity check, NOT a language detector.
 2. **Shingling** — overlapping (`внахлест`) sequences of W canonical tokens;
    count = tokens − W + 1.
-3. **Hashing** — 84 static hash functions: SHA-1 of `${salt}:${shingleText}`
-   with salt `0..83`, folded to a 48-bit integer (first 6 digest bytes,
-   big-endian). SHA-1 is a pure-TS FIPS 180-4 implementation shared by tests
-   and UI. The salt-prefix construction is an IMPLEMENTATION CHOICE: the manual
-   requires 84 functions but does not define their byte-level construction.
+3. **Hashing** — 84 static hash functions (`hashing.ts`): SHA-1 of
+   `${salt}:${shingleText}` with salt `0..83`, folded to a 48-bit integer
+   (first 6 digest bytes, big-endian). SHA-1 is a pure-TS FIPS 180-4
+   implementation (`sha1.ts`) shared by tests and UI. The salt-prefix
+   construction is an IMPLEMENTATION CHOICE: the manual requires 84 functions
+   but does not define their byte-level construction.
    Known-answer vectors live in `tests/labs/shingles.test.mts`.
 4. **Selection** — per-function minimum control sum (the manual's fixed
    sampling rule) → an 84-element sketch per text.

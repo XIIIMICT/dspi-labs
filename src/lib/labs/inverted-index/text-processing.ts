@@ -13,166 +13,12 @@
  * Residual limitation of this naive suffix stripper: it can over-merge, e.g.
  * «метро» → «метр» would collide with the real «метр». That is acceptable for
  * the educational corpus; the manual prescribes no normalization algorithm.
+ *
+ * The stop-word set and suffix array live in `russian-lexicon.ts` so the
+ * lexical resources can be reviewed separately from the processing stages.
  */
 
-/** Russian stop words — copied from the original unchanged. */
-const russianStopWords = new Set<string>([
-  "и",
-  "в",
-  "во",
-  "не",
-  "что",
-  "он",
-  "на",
-  "я",
-  "с",
-  "со",
-  "как",
-  "а",
-  "то",
-  "все",
-  "она",
-  "так",
-  "его",
-  "но",
-  "да",
-  "ты",
-  "к",
-  "у",
-  "же",
-  "вы",
-  "за",
-  "бы",
-  "по",
-  "только",
-  "ее",
-  "мне",
-  "было",
-  "вот",
-  "от",
-  "меня",
-  "еще",
-  "нет",
-  "о",
-  "из",
-  "ему",
-  "теперь",
-  "когда",
-  "даже",
-  "ну",
-  "вдруг",
-  "ли",
-  "если",
-  "уже",
-  "или",
-  "ни",
-  "быть",
-  "был",
-  "него",
-  "до",
-  "вас",
-  "нибудь",
-  "опять",
-  "уж",
-  "вам",
-  "ведь",
-  "там",
-  "потом",
-  "себя",
-  "ничего",
-  "ей",
-  "может",
-  "они",
-  "тут",
-  "где",
-  "есть",
-  "надо",
-  "ней",
-  "для",
-  "мы",
-  "тебя",
-  "их",
-  "чем",
-  "была",
-  "сам",
-  "чтоб",
-  "без",
-  "будто",
-  "чего",
-  "раз",
-  "тоже",
-  "себе",
-  "под",
-  "будет",
-  "ж",
-  "тогда",
-  "кто",
-  "этот",
-  "того",
-  "потому",
-  "этого",
-  "какой",
-  "совсем",
-  "ним",
-  "здесь",
-  "этом",
-  "один",
-  "почти",
-  "мой",
-  "тем",
-  "чтобы",
-  "нее",
-  "сейчас",
-  "были",
-  "куда",
-  "зачем",
-  "всех",
-  "можно",
-  "при",
-  "наконец",
-  "жизнь",
-  "чуть",
-  "после",
-  "над",
-]);
-
-/**
- * Russian suffixes for the naive algorithmic stemmer.
- * Duplicates are kept intentionally — they exist in the original Kotlin code.
- */
-const russianSuffixes = [
-  "ами",
-  "ями",
-  "ами",
-  "ем",
-  "ом",
-  "ах",
-  "ях",
-  "ами",
-  "ями",
-  "ия",
-  "ие",
-  "ий",
-  "ей",
-  "ий",
-  "ое",
-  "ые",
-  "ую",
-  "юю",
-  "у",
-  "ю",
-  "а",
-  "я",
-  "е",
-  "ы",
-  "и",
-  "ь",
-  "й",
-  // Deliberate deviation from the Kotlin port: merge neuter -о forms with
-  // their oblique cases (see module header). Appended last to preserve the
-  // original suffix iteration order.
-  "о",
-];
+import { RUSSIAN_STOP_WORDS, RUSSIAN_SUFFIXES } from "./russian-lexicon";
 
 /**
  * Converts text to a list of stems: lowercase, dash and non-letter removal,
@@ -192,7 +38,7 @@ export function tokenizeAndNormalize(text: string): string[] {
 
 /** Filters stop words out of a token list. */
 export function removeStopWords(tokens: string[]): string[] {
-  return tokens.filter((t) => t.length > 0 && !russianStopWords.has(t));
+  return tokens.filter((t) => t.length > 0 && !RUSSIAN_STOP_WORDS.has(t));
 }
 
 /**
@@ -201,7 +47,7 @@ export function removeStopWords(tokens: string[]): string[] {
  */
 export function stem(word: string): string {
   let w = word;
-  for (const suffix of russianSuffixes) {
+  for (const suffix of RUSSIAN_SUFFIXES) {
     if (w.endsWith(suffix) && w.length > suffix.length + 2) {
       w = w.slice(0, w.length - suffix.length);
     }

@@ -10,6 +10,10 @@
 
 	let assignmentOpen = $state(false);
 
+	// One width for the assignment button and the variant combobox at every
+	// breakpoint; sharing the class prevents the two controls from drifting.
+	const controlWidthClass = "w-full min-[320px]:w-32";
+
 	// Variant selection lives in the shared shell store so lab views can read
 	// the same value the header displays (keyed per lab, validated on switch).
 	const variant = $derived(String(shellStore.selectedVariant));
@@ -19,6 +23,16 @@
 	const variantFields = $derived(getVariantFields(variantInfo));
 </script>
 
+{#snippet assignmentButton(visibilityClass: string)}
+	<Button
+		size="sm"
+		class="{visibilityClass} {controlWidthClass}"
+		onclick={() => (assignmentOpen = true)}
+	>
+		Задание
+	</Button>
+{/snippet}
+
 <header class="sticky top-0 z-10 border-b border-foreground/10 bg-background">
 	<div class="mx-auto flex w-full max-w-4xl flex-col gap-2 px-4 py-3 sm:px-6">
 		<div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 sm:justify-start">
@@ -26,25 +40,13 @@
 				<span class="sm:hidden">РСОИ</span>
 				<span class="hidden sm:inline">Распределённые системы обработки информации</span>
 			</h1>
-			<Button
-				size="sm"
-				class="sm:hidden"
-				onclick={() => (assignmentOpen = true)}
-			>
-				Задание
-			</Button>
+			{@render assignmentButton('sm:hidden')}
 			<ThemeToggle />
 		</div>
 		<div
 			class="flex flex-col items-stretch gap-2 min-[320px]:flex-row min-[320px]:flex-wrap min-[320px]:items-center min-[320px]:justify-between min-[320px]:gap-x-3 min-[320px]:gap-y-2"
 		>
-			<Button
-				size="sm"
-				class="hidden sm:inline-flex"
-				onclick={() => (assignmentOpen = true)}
-			>
-				Задание
-			</Button>
+			{@render assignmentButton('hidden sm:inline-flex')}
 			<Tabs class="w-full min-[320px]:w-auto" bind:value={shellStore.activeLab}>
 				<TabsList class="w-full min-[320px]:w-auto">
 					{#each labs as item (item.number)}
@@ -64,7 +66,7 @@
 				value={variant}
 				onValueChange={(value: string) => shellStore.selectVariant(Number(value))}
 			>
-				<Select.Trigger class="w-full min-[320px]:w-32">Вариант {variant}</Select.Trigger>
+				<Select.Trigger class={controlWidthClass}>Вариант {variant}</Select.Trigger>
 				<Select.Content>
 					<Select.Group>
 						{#each variantNumbers as n (n)}

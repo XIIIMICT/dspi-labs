@@ -2,13 +2,17 @@
 	import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '#lib/components/ui/card';
 	import { ScrollArea } from '#lib/components/ui/scroll-area';
 	import { appStore as app } from './store.svelte';
+	import ScrollTextIcon from '@lucide/svelte/icons/scroll-text';
 
 	const logLines = $derived(app.logs.slice(-1000));
 </script>
 
 <Card>
 	<CardHeader>
-		<CardTitle>Логи</CardTitle>
+		<CardTitle class="flex flex-wrap items-center gap-2">
+			<ScrollTextIcon class="size-5" />
+			Логи
+		</CardTitle>
 		<CardDescription>Последние 1000 сообщений журнала обработки.</CardDescription>
 	</CardHeader>
 	<CardContent>
