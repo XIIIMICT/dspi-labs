@@ -23,30 +23,25 @@
 	const variantFields = $derived(getVariantFields(variantInfo));
 </script>
 
-{#snippet assignmentButton(visibilityClass: string)}
-	<Button
-		size="sm"
-		class="{visibilityClass} {controlWidthClass}"
-		onclick={() => (assignmentOpen = true)}
-	>
-		Задание
-	</Button>
-{/snippet}
-
 <header class="sticky top-0 z-10 border-b border-foreground/10 bg-background">
 	<div class="mx-auto flex w-full max-w-4xl flex-col gap-2 px-4 py-3 sm:px-6">
-		<div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 sm:justify-start">
+		<div class="flex items-center justify-between gap-x-3 sm:justify-start">
 			<h1 class="min-w-0 text-xl font-semibold tracking-tight sm:flex-1 sm:text-2xl">
 				<span class="sm:hidden">РСОИ</span>
 				<span class="hidden sm:inline">Распределённые системы обработки информации</span>
 			</h1>
-			{@render assignmentButton('sm:hidden')}
 			<ThemeToggle />
 		</div>
 		<div
 			class="flex flex-col items-stretch gap-2 min-[320px]:flex-row min-[320px]:flex-wrap min-[320px]:items-center min-[320px]:justify-between min-[320px]:gap-x-3 min-[320px]:gap-y-2"
 		>
-			{@render assignmentButton('hidden sm:inline-flex')}
+			<Button
+				size="sm"
+				class={controlWidthClass}
+				onclick={() => (assignmentOpen = true)}
+			>
+				Задание
+			</Button>
 			<Tabs class="w-full min-[320px]:w-auto" bind:value={shellStore.activeLab}>
 				<TabsList class="w-full min-[320px]:w-auto">
 					{#each labs as item (item.number)}

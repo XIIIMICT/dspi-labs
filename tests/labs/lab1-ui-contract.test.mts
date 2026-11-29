@@ -11,22 +11,29 @@ function source(relativePath: string): string {
   return readFileSync(new URL(`../../${relativePath}`, import.meta.url), "utf8");
 }
 
-// --- Header: one width source shared by both «Задание» buttons and «Вариант» ---
+// --- Header: title row keeps the theme toggle beside «РСОИ» at every width ---
 const header = source("src/lib/components/main-header.svelte");
+const titleRowStart = header.indexOf("flex items-center justify-between");
+const controlsStart = header.indexOf("flex flex-col items-stretch");
+assert.ok(titleRowStart >= 0 && controlsStart > titleRowStart, "header rows found");
+const titleRow = header.slice(titleRowStart, controlsStart);
+assert.ok(titleRow.includes("РСОИ") && titleRow.includes("<ThemeToggle />"));
+assert.ok(!titleRow.includes("Задание"), "assignment button must not wrap the theme toggle");
+
+// --- Header: one width source shared by «Задание» and «Вариант» ---
 const widthDeclarations = header.match(/const controlWidthClass = "[^"]+";/g) ?? [];
 assert.equal(widthDeclarations.length, 1, "exactly one shared width declaration");
 assert.ok(widthDeclarations[0].includes("w-full min-[320px]:w-32"));
-assert.equal((header.match(/\{@render assignmentButton\(/g) ?? []).length, 2);
-assert.ok(header.includes("assignmentButton('sm:hidden')"), "mobile button uses the snippet");
-assert.ok(
-  header.includes("assignmentButton('hidden sm:inline-flex')"),
-  "desktop button uses the snippet",
-);
 assert.equal(
-  (header.match(/\{controlWidthClass\}/g) ?? []).length,
+  (header.match(/class=\{controlWidthClass\}/g) ?? []).length,
   2,
-  "snippet + combobox share it",
+  "button + combobox share it",
 );
+
+// --- Shell: switching labs replays a reduced-motion-safe enter transition ---
+const page = source("src/routes/+page.svelte");
+assert.ok(page.includes("{#key shellStore.activeLab}"), "lab view is keyed by the active tab");
+assert.ok(page.includes("motion-safe:animate-in"), "enter animation respects reduced motion");
 
 // --- Search card: the index button lives inside the card footer, not after it ---
 const searchCard = source("src/lib/labs/inverted-index/search-card.svelte");
