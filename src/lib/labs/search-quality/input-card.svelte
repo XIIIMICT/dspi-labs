@@ -8,6 +8,7 @@
 	import { Label } from '#lib/components/ui/label';
 	import { getVariantInfo, labs } from '#lib/labs';
 	import { shellStore } from '#lib/shell.svelte';
+	import { stackedButtonClass } from '#lib/utils.js';
 	import { MIN_WORDS_PER_TEXT, REQUIRED_CANDIDATES, searchQualityStore as store } from './store.svelte';
 	import ChartLineIcon from '@lucide/svelte/icons/chart-line';
 	import CircleAlertIcon from '@lucide/svelte/icons/circle-alert';
@@ -90,7 +91,7 @@
 			{/if}
 		</div>
 
-		<div class="flex flex-wrap items-center justify-between gap-3">
+		<div class="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
 			<div class="flex items-center gap-2">
 				<Label for="threshold-input">Порог схожести для выдачи:</Label>
 				<InputGroup.Root class="w-20">
@@ -110,6 +111,7 @@
 				</InputGroup.Root>
 			</div>
 			<Button
+				class={stackedButtonClass}
 				onclick={() => void store.run(shingleWidth)}
 				disabled={store.isProcessing || store.documents.length < REQUIRED_CANDIDATES + 1}
 			>

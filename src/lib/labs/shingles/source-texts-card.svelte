@@ -3,6 +3,7 @@
 	import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '#lib/components/ui/card';
 	import { ScrollArea } from '#lib/components/ui/scroll-area';
 	import { shinglesStore as store } from './store.svelte';
+	import { stackedButtonClass } from '#lib/utils.js';
 
 	let viewIndex = $state(0);
 	const selectedText = $derived(store.results[viewIndex] ?? null);
@@ -14,10 +15,11 @@
 		<CardDescription>Тексты сохранены в исходном виде — без изменения при обработке.</CardDescription>
 	</CardHeader>
 	<CardContent class="flex flex-col gap-3">
-		<div class="flex flex-wrap gap-2">
+		<div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
 			{#each store.results as processed, index (index)}
 				<Button
 					size="sm"
+					class={stackedButtonClass}
 					variant={viewIndex === index ? 'default' : 'outline'}
 					onclick={() => (viewIndex = index)}
 				>

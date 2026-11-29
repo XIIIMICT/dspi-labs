@@ -12,6 +12,7 @@
 	 */
 	import type { Snippet } from 'svelte';
 	import { Button, type ButtonVariant } from '#lib/components/ui/button';
+	import { stackedButtonClass } from '#lib/utils.js';
 	import LoaderCircleIcon from '@lucide/svelte/icons/loader-circle';
 	import UploadIcon from '@lucide/svelte/icons/upload';
 
@@ -88,11 +89,15 @@
 </script>
 
 <div class="flex flex-col gap-3">
-	<div class="flex flex-wrap gap-2">
+	<!-- Buttons stack at full width on mobile; caller-provided actions are direct children. -->
+	<div
+		class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center [&>button]:w-full sm:[&>button]:w-auto"
+	>
 		{#if pickers && pickers.length > 0}
 			{#each pickers as picker, index (picker.label)}
 				<Button
 					variant={picker.variant ?? 'default'}
+					class={stackedButtonClass}
 					disabled={isBusy}
 					onclick={() => pick(index)}
 				>
@@ -105,7 +110,7 @@
 				</Button>
 			{/each}
 		{:else}
-			<Button disabled={isBusy} onclick={() => pick(null)}>
+			<Button class={stackedButtonClass} disabled={isBusy} onclick={() => pick(null)}>
 				{#if loading}
 					<LoaderCircleIcon class="animate-spin" data-icon="inline-start" />
 				{:else}

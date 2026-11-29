@@ -263,6 +263,8 @@ relevance from subjective pertinence.
 - `lab1-ui-contract.test.mts` — source-level guards for the shared header
   control width, the index button inside the search card footer, and card
   title icons. These check structure, not rendered browser behavior.
+- `ui-layout.test.mts` — shared Button wrapping/min-height and full-width
+  stacked mobile actions in the file dropzone and lab action groups.
 - `stemming.test.mts` — dictionary lookups (exact/prefix/miss), 100-word
   boundary, punctuation/structure/casing preservation, hyphenated match
   aggregation, empty input, dictionary-shape invariants.
