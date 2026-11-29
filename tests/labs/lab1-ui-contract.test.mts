@@ -18,8 +18,15 @@ assert.equal(widthDeclarations.length, 1, "exactly one shared width declaration"
 assert.ok(widthDeclarations[0].includes("w-full min-[320px]:w-32"));
 assert.equal((header.match(/\{@render assignmentButton\(/g) ?? []).length, 2);
 assert.ok(header.includes("assignmentButton('sm:hidden')"), "mobile button uses the snippet");
-assert.ok(header.includes("assignmentButton('hidden sm:inline-flex')"), "desktop button uses the snippet");
-assert.equal((header.match(/\{controlWidthClass\}/g) ?? []).length, 2, "snippet + combobox share it");
+assert.ok(
+  header.includes("assignmentButton('hidden sm:inline-flex')"),
+  "desktop button uses the snippet",
+);
+assert.equal(
+  (header.match(/\{controlWidthClass\}/g) ?? []).length,
+  2,
+  "snippet + combobox share it",
+);
 
 // --- Search card: the index button lives inside the card footer, not after it ---
 const searchCard = source("src/lib/labs/inverted-index/search-card.svelte");
